@@ -1,0 +1,161 @@
+Governance Strength and AI Adoption - reproduction run
+Python 3.13.18 | NumPy 2.5.3 | SciPy 1.18.1 | pandas 3.0.5 | Matplotlib 3.11.2
+
+=== 1. First-order simulation (N = 10,000 per scenario, seeds 42-45) ===
+               Outcome             Scenario  Mean   SD    P5   P25  Median   P75   P95
+      Firm Performance S1 Innovation-driven 33.52 4.10 26.85 30.58   33.50 36.40 40.32
+      Firm Performance S2 Compliance-driven 38.31 4.02 31.63 35.51   38.31 41.11 44.93
+      Firm Performance          S3 Balanced 39.41 4.02 32.94 36.58   39.34 42.15 46.24
+      Firm Performance     S4 Hybrid AI-ESG 59.39 4.10 52.80 56.45   59.35 62.27 66.25
+Innovation Performance S1 Innovation-driven 64.15 5.01 56.06 60.35   64.19 67.90 72.23
+Innovation Performance S2 Compliance-driven 36.70 5.21 28.31 32.60   36.79 40.80 44.99
+Innovation Performance          S3 Balanced 51.23 5.08 43.04 47.32   51.23 55.09 59.46
+Innovation Performance     S4 Hybrid AI-ESG 77.66 5.33 69.13 73.49   77.65 81.81 86.21
+         Risk Exposure S1 Innovation-driven 33.00 4.93 24.81 29.55   33.00 36.47 41.13
+         Risk Exposure S2 Compliance-driven  4.98 1.97  1.74  3.64    4.99  6.32  8.20
+         Risk Exposure          S3 Balanced  7.13 3.44  2.40  4.65    6.60  9.15 13.76
+         Risk Exposure     S4 Hybrid AI-ESG  8.71 4.09  2.88  5.61    8.15 11.54 16.17
+       ESG Performance S1 Innovation-driven 26.85 5.85 17.63 22.04   26.87 31.61 36.07
+       ESG Performance S2 Compliance-driven 69.96 5.36 61.56 65.58   69.94 74.16 78.63
+       ESG Performance          S3 Balanced 50.77 5.62 41.83 46.16   50.84 55.38 59.52
+       ESG Performance     S4 Hybrid AI-ESG 74.31 5.76 65.12 69.56   74.42 79.03 83.30
+
+Table 4 (firm performance)
+Comparison  MeanDiff  CohenD  P_superiority
+  S4 vs S1   25.8695  6.3066         1.0000
+  S4 vs S2   21.0776  5.1904         1.0000
+  S4 vs S3   19.9785  4.9163         0.9998
+  S3 vs S1    5.8909  1.4499         0.8442
+  S2 vs S1    4.7918  1.1802         0.7941
+  S3 vs S2    1.0991  0.2733         0.5725
+  model diagnostic only: Kruskal-Wallis H = 27221
+
+Table 5 (average within-scenario correlation, N = 10,000 per scenario)
+          AI    GOV  INNOV   RISK    ESG   PERF
+AI     1.000 -0.010  0.879  0.474  0.022  0.467
+GOV   -0.010  1.000  0.263 -0.401  0.930  0.640
+INNOV  0.879  0.263  1.000  0.297  0.275  0.688
+RISK   0.474 -0.401  0.297  1.000 -0.425 -0.174
+ESG    0.022  0.930  0.275 -0.425  1.000  0.680
+PERF   0.467  0.640  0.688 -0.174  0.680  1.000
+
+S4-S1 innovation gap at scenario-mean inputs: direct governance 7.50 + interaction 6.00 = 13.50  (simulated gap 13.51)
+S3-S2 firm-performance gap: innovation +7.27, ESG -5.76, risk -0.43, total +1.08  (simulated +1.10)
+  with wR = 1 - wI - wE, S3 ranks above S2 iff wI > (19.20 wE + 2.15 (1 - wE)) / 16.69; at wE = 0.30 the critical wI is 0.435
+
+=== 2. Policy space (deterministic outputs, grid step 0.001) ===
+            Objective  Share_of_design_space_pct  Min_A_any_G  Min_G_any_A  G_req_at_A_0.30  G_req_at_A_0.55  G_req_at_A_0.80  G_req_at_A_1.00
+            Risk < 10                     58.317        0.000        0.000            0.161            0.461            0.761              NaN
+            Risk < 20                     73.307        0.000        0.000            0.000            0.261            0.561            0.801
+      Innovation > 60                     31.748        0.530        0.000              NaN            0.925            0.149            0.000
+      Innovation > 75                     12.935        0.706        0.167              NaN              NaN            0.704            0.167
+             ESG > 65                     27.477        0.000        0.699            0.742            0.712            0.702            0.706
+Firm performance > 50                     17.600        0.403        0.516              NaN            0.819            0.617            0.516
+Firm performance > 55                     11.525        0.513        0.610              NaN            0.954            0.714            0.610
+  risk targets T <= rho*100 = 5 are unattainable for any G; Eq. (6) is feasible only where (a1*A - T/100)/a2 <= 1
+
+=== 3. Second-order Monte Carlo (500 outer draws x 2,000 inner draws, constrained weights) ===
+  winners S1..S4: [0, 0, 0, 500] ; S4 margin min 9.8 mean 19.3 max 25.7
+  weights: max |sum-1| = 1.1e-16; wR in [0.101, 0.298]
+
+=== 4. Appendix B.1 noise sensitivity ===
+ Noise_mult Winner Second  CohenD  P5_winner  P95_second  Central90_separated  P_superiority
+       0.25     S4     S3   5.953     53.955      45.111                 True          1.000
+       0.50     S4     S3   5.698     53.746      45.381                 True          1.000
+       1.00     S4     S3   4.916     52.803      46.244                 True          1.000
+       2.00     S4     S3   3.458     49.919      48.986                 True          0.992
+       3.00     S4     S3   2.556     46.521      52.326                False          0.964
+       5.00     S4     S3   1.643     38.780      59.288                False          0.877
+       8.00     S4     S3   1.051     27.056      70.221                False          0.771
+      12.00     S4     S3   0.680     11.016      84.336                False          0.685
+      20.00     S4     S3   0.345      0.000     100.000                False          0.599
+      30.00     S4     S3   0.185      0.000     100.000                False          0.554
+
+=== 5. Appendix B.2 structural stress (500 draws each) ===
+  Baseline (all signs fixed)             S4 wins 100.0%  mean margin  19.3  min margin   9.8
+  Interaction b3 zero/negative           S4 wins 100.0%  mean margin  16.7  min margin   6.4
+  AI may reduce risk (a1 may be < 0)     S4 wins 100.0%  mean margin  19.3  min margin  13.5
+  Governance cost on innovation          S4 wins 100.0%  mean margin  17.4  min margin   9.7
+  All three jointly                      S4 wins 100.0%  mean margin  13.0  min margin   1.9
+
+=== 6. Appendix B.3 breaking-point sweeps (first order, N = 10,000) ===
+  (a) inverted-U, $\lambda$
+ level    S1    S2    S3    S4 winner  S4_margin
+  0.00 33.52 38.31 39.41 59.39     S4      19.98
+  0.25 34.51 38.00 40.21 59.06     S4      18.85
+  0.50 35.50 37.68 41.02 58.73     S4      17.72
+  0.75 36.48 37.36 41.82 58.41     S4      16.59
+  1.00 37.47 37.04 42.62 58.08     S4      15.46
+  1.50 39.45 36.40 44.22 57.42     S4      13.20
+  2.00 41.42 35.76 45.82 56.76     S4      10.94
+  (b) governance cost on innovation, $\kappa_I$
+ level    S1    S2    S3    S4 winner  S4_margin
+   0.0 33.52 38.31 39.41 59.39     S4      19.98
+   0.1 32.02 34.32 36.67 55.39     S4      18.72
+   0.2 30.52 30.32 33.92 51.39     S4      17.47
+   0.3 29.02 26.33 31.17 47.38     S4      16.21
+   0.5 26.02 20.44 25.68 39.38     S4      13.36
+   0.7 23.03 19.97 20.18 31.38     S4       8.35
+   1.0 18.53 19.97 14.41 21.40     S4       1.44
+  (c) governance cost on performance, $\kappa_P$
+ level    S1    S2    S3    S4 winner  S4_margin
+  0.00 33.52 38.31 39.41 59.39     S4      19.98
+  0.05 32.02 34.32 36.67 55.39     S4      18.72
+  0.10 30.52 30.32 33.92 51.39     S4      17.47
+  0.15 29.02 26.33 31.17 47.38     S4      16.21
+  0.20 27.52 22.33 28.42 43.38     S4      14.96
+  0.25 26.02 18.34 25.68 39.38     S4      13.36
+  0.30 24.53 14.34 22.93 35.38     S4      10.85
+  0.35 23.03 10.35 20.18 31.38     S4       8.35
+  0.40 21.53  6.39 17.43 27.37     S4       5.85
+  0.45 20.03  2.90 14.69 23.37     S4       3.34
+  0.50 18.53  0.77 11.94 19.37     S4       0.84
+  0.55 17.03  0.08  9.19 15.37     S1      -1.66
+  0.60 15.53  0.00  6.47 11.36     S1      -4.16
+  0.65 14.03  0.00  3.94  7.37     S1      -6.65
+  0.70 12.53  0.00  1.92  3.64     S1      -8.89
+  0.75 11.03  0.00  0.67  1.06     S1      -9.97
+  0.80  9.53  0.00  0.16  0.14     S1      -9.39
+  0.85  8.04  0.00  0.02  0.01     S1      -8.03
+  0.90  6.57  0.00  0.00  0.00     S1      -6.57
+  0.95  5.17  0.00  0.00  0.00     S1      -5.17
+  1.00  3.93  0.00  0.00  0.00     S1      -3.93
+  (d) overlapping boundaries, $w$
+ level    S1    S2    S3    S4 winner  S4_margin
+  0.00 33.52 38.31 39.41 59.39     S4      19.98
+  0.25 33.52 38.32 39.29 59.30     S4      20.01
+  0.50 33.52 38.33 39.16 59.20     S4      20.04
+  1.00 33.52 38.34 38.90 58.99     S4      20.09
+  2.00 32.29 36.60 38.39 54.72     S4      16.33
+  4.00 34.40 36.79 35.56 46.28     S4       9.49
+  (e) A-G correlation, $\rho_{AG}$
+ level    S1    S2    S3    S4 winner  S4_margin
+  -0.7 33.51 38.27 39.27 59.20     S4      19.94
+  -0.3 33.54 38.27 39.38 59.29     S4      19.91
+   0.0 33.52 38.31 39.41 59.39     S4      19.98
+   0.3 33.55 38.33 39.56 59.42     S4      19.86
+   0.7 33.56 38.34 39.70 59.52     S4      19.82
+  S4 margin crosses zero at kappa_P = 0.517; first winner after S4: S1
+
+=== 7. Appendix B.4 alternative aggregation rules (same draws, no extra noise) ===
+                         Aggregation   S1   S2   S3   S4 Winner  Margin
+           Baseline (0.50/0.30/0.20) 33.5 38.3 39.4 59.4     S4    20.0
+                    Equal (1/3 each) 19.3 33.9 31.6 47.8     S4    13.9
+       ESG-dominant (0.25/0.55/0.20) 24.2 46.7 39.3 58.5     S4    11.9
+      Risk-dominant (0.25/0.25/0.50)  6.3 24.2 21.9 33.6     S4     9.5
+Innovation-dominant (0.60/0.20/0.20) 37.3 35.0 39.5 59.7     S4    20.3
+         Non-compensatory (min rule) 26.8 36.7 48.4 73.0     S4    24.6
+
+=== 8. Appendix B.5 combined adversarial Monte Carlo (800 draws) ===
+  winners S1..S4: [443, 0, 0, 357] ; S4 first in 44.6% ; margin min -16.8 mean -1.0 max 14.3
+
+=== Figures ===
+  saved figure figure2_innovation_vs_performance
+  saved figure figure3_performance_distributions
+  saved figure figure4_correlation_matrix
+  saved figure figureB2_second_order_mc
+  saved figure figure6_governance_thresholds
+  saved figure figureB1_noise_sensitivity
+  saved figure figure5_breaking_points
+
+Done in 7 s.

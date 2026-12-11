@@ -1,0 +1,6 @@
+Relaxation,S4_wins_pct,Mean_margin,Min_margin
+Baseline (all signs fixed),100.0,19.29,9.85
+Interaction b3 zero/negative,100.0,16.71,6.38
+AI may reduce risk (a1 may be < 0),100.0,19.29,13.55
+Governance cost on innovation,100.0,17.38,9.7
+All three jointly,100.0,12.97,1.88

@@ -1,0 +1,17 @@
+Outcome,Scenario,Mean,SD,P5,P25,Median,P75,P95
+Firm Performance,S1 Innovation-driven,33.52,4.1,26.85,30.58,33.5,36.4,40.32
+Firm Performance,S2 Compliance-driven,38.31,4.02,31.63,35.51,38.31,41.11,44.93
+Firm Performance,S3 Balanced,39.41,4.02,32.94,36.58,39.34,42.15,46.24
+Firm Performance,S4 Hybrid AI-ESG,59.39,4.1,52.8,56.45,59.35,62.27,66.25
+Innovation Performance,S1 Innovation-driven,64.15,5.01,56.06,60.35,64.19,67.9,72.23
+Innovation Performance,S2 Compliance-driven,36.7,5.21,28.31,32.6,36.79,40.8,44.99
+Innovation Performance,S3 Balanced,51.23,5.08,43.04,47.32,51.23,55.09,59.46
+Innovation Performance,S4 Hybrid AI-ESG,77.66,5.33,69.13,73.49,77.65,81.81,86.21
+Risk Exposure,S1 Innovation-driven,33.0,4.93,24.81,29.55,33.0,36.47,41.13
+Risk Exposure,S2 Compliance-driven,4.98,1.97,1.74,3.64,4.99,6.32,8.2
+Risk Exposure,S3 Balanced,7.13,3.44,2.4,4.65,6.6,9.15,13.76
+Risk Exposure,S4 Hybrid AI-ESG,8.71,4.09,2.88,5.61,8.15,11.54,16.17
+ESG Performance,S1 Innovation-driven,26.85,5.85,17.63,22.04,26.87,31.61,36.07
+ESG Performance,S2 Compliance-driven,69.96,5.36,61.56,65.58,69.94,74.16,78.63
+ESG Performance,S3 Balanced,50.77,5.62,41.83,46.16,50.84,55.38,59.52
+ESG Performance,S4 Hybrid AI-ESG,74.31,5.76,65.12,69.56,74.42,79.03,83.3

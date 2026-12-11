@@ -1,105 +1,64 @@
 # Reproducibility package
 
 **Governance Strength and AI Adoption: A Monte Carlo Simulation of Innovation, Risk, and ESG Performance**
+Badea, D.; Voipan, A.E.; Bucovetchi, O. — manuscript submitted to *World* (MDPI), world-4742010.
 
-Simulation code, data, and robustness analyses for the manuscript submitted to
-*World* (MDPI), manuscript **world-4454304**. This repository is provided for
-editorial and peer-review purposes so that all reported results can be
-reproduced exactly.
-
-Authors: Dorel Badea, Andreea Elena Voipan (corresponding), Olga Bucovetchi.
-
----
+This repository contains the single reference implementation of the model. One command regenerates
+every table and figure reported in the manuscript and in Supplementary Material S1.
 
 ## Requirements
+The reported results were produced with Python 3.13, NumPy 2.5, SciPy 1.18, pandas 3.0 and Matplotlib 3.11.
+Python 3.10 or later with the packages in `requirements.txt`:
 
-- MATLAB **R2025b** (The MathWorks, Inc.)
-- **Statistics and Machine Learning Toolbox** (pseudo-random generation,
-  triangular sampling, non-parametric tests)
-
-No other toolboxes or external dependencies are needed. All random-number seeds
-are fixed in the scripts, so every run is bit-for-bit reproducible.
-
----
-
-## Files
-
-| File | Purpose |
-|------|---------|
-| `figures_final_v6.m` | Main script. Runs the full Monte Carlo simulation and generates every figure and numerical result in the manuscript body (Tables 3–6, Figures 2–6, the second-order Monte Carlo of Section 4.5). |
-| `robustness_v1.m` | Robustness suite (Appendix B, part 1). Reuses the exact structural model of `figures_final_v6.m` but makes the noise, the AI×governance interaction, governance cost, AI–governance correlation, the aggregation rule, and the performance weights configurable. Runs: baseline reproduction (EXP0), noise-sensitivity sweep (EXP1), structural-stress battery under relaxed sign constraints (EXP2), and alternative performance-weighting schemes (EXP3). Writes a plain-text report plus `robustness_results.mat`, CSV summaries, and diagnostic figures. |
-| `robustness_v2.m` | Threshold search (Appendix B, part 2). Extends `robustness_v1.m` with the reviewer-requested adverse structures, each as an intensity sweep that locates the point at which the Hybrid scenario (S4) stops winning: inverted-U governance→innovation (EXP4A), governance cost on innovation (EXP4B) and on performance (EXP4C), overlapping scenario boundaries (EXP4D), AI–governance correlation (EXP4E), and a combined adversarial second-order Monte Carlo (EXP4F). Writes `robustness_v2_results.mat` and `fig_rob_thresholds`. |
-| `policy_space.m` | Computes the “% of AI×GOV space” column of the policy table (Table 6): the fraction of a uniform grid over (A, G) ∈ [0, 1]² (step 0.001) at which the deterministic model output satisfies each strategic constraint. |
-| `corr_per_scenario.m` | Computes the within-scenario Pearson correlation matrices from the structural model: one per scenario (Supplementary Material S1), their average (Table 5), and the heat-map (Figure 4). Reported at large N so the three-decimal values are converged (seed-independent). |
-| `minimal_dataset.xlsx` | Minimal dataset with the key numerical outputs: descriptive statistics, the within-scenario correlation matrix, the second-order Monte Carlo outcomes, and the baseline model parameters. |
-| `README.md` | This file. |
-
----
-
-## How to reproduce
-
-Open MATLAB, change to this folder, and run:
-
-```matlab
->> figures_final_v6     % main results: Tables 3–6, Figures 2–6, Section 4.5
->> robustness_v1        % Appendix B: noise, structural stress, weighting schemes
->> robustness_v2        % Appendix B: threshold search + combined adversarial MC
+```bash
+pip install -r requirements.txt
 ```
 
-Each script is self-contained, prints its results to the Command Window, and
-saves its figures and output tables to the working folder.
+## How to reproduce
+```bash
+python run_all.py
+```
+The run takes about 10–20 seconds and writes:
 
----
+| Output | Manuscript item |
+|---|---|
+| `results/tables/table3_descriptives.csv` | Table 3 |
+| `results/tables/table4_pairwise.csv` | Table 4 (mean differences, Cohen's d, probabilities of superiority) |
+| `results/tables/table5_corr_average.csv`, `tableS1_*.csv` | Table 5 and Supplementary Tables S1.1–S1.4 |
+| `results/tables/table6_policy_space.csv` | Table 6 |
+| `results/tables/secondorder_parameter_draws.csv` | Section 4.5 and Figure B2 (all 500 parameter draws) |
+| `results/tables/tableB1_noise.csv` | Table B1 |
+| `results/tables/tableB2_stress.csv` | Table B2 |
+| `results/tables/figure5_sweep_*.csv` | Figure 5 (a)–(e) |
+| `results/tables/tableB3_aggregation.csv` | Table B3 |
+| `results/tables/tableB5_adversarial_draws.csv` | Appendix B.5 and Figure 5 (f) (all 800 parameter draws) |
+| `results/figures/figure2_*` … `figure6_*`, `figureB1_*`, `figureB2_*` | Figures 2–6, B1, B2 (PNG 300 dpi and PDF); Figure 5 is `figure5_breaking_points`, Figure B2 is `figureB2_second_order_mc` |
+| `results/run_log.txt`, `results/summary.json` | Full numerical log of the run |
 
-## Random-number seeds (for exact reproduction)
+Figure 1 (conceptual structural pathway diagram) contains no simulated data; it is drawn by `python make_figure1.py`.
 
-- **First-order simulation:** `rng(41 + k)` for scenario `k` in `{1,2,3,4}`
-  (S1 = 42, S2 = 43, S3 = 44, S4 = 45); 10,000 draws per scenario.
-- **Second-order Monte Carlo, outer draws:** `rng(5000 + j)` for draw `j = 1..500`.
-- **Second-order Monte Carlo, inner draws:** `rng(5000 + j*10 + k)` for scenario
-  `k`; 2,000 inner draws per scenario.
-- **Robustness (`robustness_v1/v2`):** the same scheme, with the combined
-  adversarial draws of EXP4F seeded `rng(7000 + j)`.
+## Model
+The model is implemented in `govmc/model.py`; its docstring states every equation, including the order of
+noise addition, scaling and truncation. In brief, noise is added after the deterministic part has been put on
+its reporting scale (0–100 for innovation, ESG and firm performance; 0–1 for risk, which is then multiplied by
+100), and each output is truncated to its admissible range. Baseline noise: σ_I = σ_E = σ_P = 2 points,
+σ_R = 0.02 on the 0–1 scale (2 points on the reported risk scale).
 
----
+The firm-performance weights in all second-order analyses are drawn jointly: w_I ~ Tri(0.40, 0.50, 0.60) and
+w_E ~ Tri(0.20, 0.30, 0.40) are accepted only if w_R = 1 − w_I − w_E lies in [0.10, 0.30], so the weights
+always sum to one and respect the ranges of Table 2.
 
-## Baseline model parameters (manuscript Table 2)
+## Random-number seeds
+All random numbers come from `numpy.random.default_rng` (PCG64):
+- first-order simulation: seed `42 + k` for scenario k = 0..3 (S1..S4), 10,000 draws per scenario;
+  the same seeds are reused in Appendix B.1, B.3 and B.4 (common random numbers);
+- second-order Monte Carlo (Section 4.5, Appendix B.2): outer draw j uses seed `[5000, j]`, inner draws for
+  scenario k use `[5000, j, k]`, 2,000 inner draws per scenario;
+- combined adversarial Monte Carlo (Appendix B.5): `[7000, j]` and `[7000, j, k]`.
 
-| Parameter | Symbol | Baseline | Min | Max |
-|-----------|--------|----------|-----|-----|
-| AI → Innovation (direct)        | β₁      | 0.70 | 0.50 | 0.90 |
-| Governance → Innovation         | β₂      | 0.15 | 0.05 | 0.25 |
-| AI × Governance synergy         | β₃      | 0.15 | 0.05 | 0.25 |
-| AI → Risk (gross)               | α₁      | 0.60 | 0.40 | 0.80 |
-| Governance → Risk (mitigation)  | α₂      | 0.50 | 0.30 | 0.70 |
-| Governance → ESG                | β_gov   | 0.85 | 0.70 | 0.95 |
-| AI → ESG (direct)               | β_ai    | 0.10 | 0.05 | 0.20 |
-| Risk → ESG penalty              | γ       | 20.0 | 10.0 | 30.0 |
-| Innovation weight               | w_I     | 0.50 | 0.40 | 0.60 |
-| ESG weight                      | w_E     | 0.30 | 0.20 | 0.40 |
-| Risk penalty weight             | w_R     | 0.20 | 0.10 | 0.30 |
-| Risk floor                      | ρ       | 0.05 | 0.02 | 0.08 |
-
-Noise standard deviations: σ_I = σ_E = σ_P = 2.0 (0–100 scale); σ_R = 0.02
-(0–1 scale). Held constant across all analyses in the main text; varied
-explicitly in the noise-sensitivity analysis of `robustness_v1.m` (EXP1).
-
----
-
-## Citation
-
-If you use this code, please cite the manuscript:
-
-> Badea, D.; Voipan, A.E.; Bucovetchi, O. Governance Strength and AI Adoption:
-> A Monte Carlo Simulation of Innovation, Risk, and ESG Performance. *World*
-> (MDPI), manuscript world-4454304 (under review).
-
----
+## History
+Earlier versions of this repository contained MATLAB scripts (`legacy_matlab/`). They are superseded by this
+Python implementation, which is the only code used for the reported results.
 
 ## License
-
-Released under the MIT License (see `LICENSE`).
-
-## Contact
-
-Corresponding author: Andreea Elena Voipan — andreea.voipan@ugal.ro
+MIT (see `LICENSE`).

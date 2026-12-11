@@ -2,3 +2,5 @@
 *.mat
 slprj/
 .DS_Store
+__pycache__/
+*.pyc
