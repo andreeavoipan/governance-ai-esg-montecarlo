@@ -1,0 +1,12 @@
+{
+  "title": "Governance Strength and AI Adoption: A Monte Carlo Simulation of Innovation, Risk, and ESG Performance",
+  "description": "Reproducibility package for the manuscript submitted to World (MDPI), world-4742010. It contains the single reference implementation of the model; one command regenerates the tables and figures reported in the manuscript and in Supplementary Material S1.",
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "MIT",
+  "creators": [
+    {"name": "Badea, Dorel"},
+    {"name": "Voipan, Andreea Elena"},
+    {"name": "Bucovetchi, Olga"}
+  ]
+}
