@@ -1,0 +1,23 @@
+Objective,A,G_boundary,outcome_at_G_plus_0.001,met_above,not_met_below
+Risk < 10,0.3,0.16,9.95,True,True
+Risk < 10,0.55,0.46,9.95,True,True
+Risk < 10,0.8,0.76,9.95,True,True
+Risk < 20,0.3,0.0,17.95,True,True
+Risk < 20,0.55,0.26,19.95,True,True
+Risk < 20,0.8,0.56,19.95,True,True
+Risk < 20,1.0,0.8,19.95,True,True
+Innovation > 60,0.55,0.925,60.0295,True,True
+Innovation > 60,0.8,0.149,60.05,True,True
+Innovation > 60,1.0,0.0,70.03,True,True
+Innovation > 75,0.8,0.704,75.035,True,True
+Innovation > 75,1.0,0.167,75.04,True,True
+ESG > 65,0.3,0.742,65.155,True,True
+ESG > 65,0.55,0.712,65.105,True,True
+ESG > 65,0.8,0.702,65.185,True,True
+ESG > 65,1.0,0.706,65.165,True,True
+Firm performance > 50,0.55,0.819,50.0425,True,True
+Firm performance > 50,0.8,0.617,50.056,True,True
+Firm performance > 50,1.0,0.516,50.0595,True,True
+Firm performance > 55,0.55,0.954,55.0544,True,True
+Firm performance > 55,0.8,0.714,55.1,True,True
+Firm performance > 55,1.0,0.61,55.0885,True,True

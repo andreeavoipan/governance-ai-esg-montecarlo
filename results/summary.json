@@ -37,5 +37,101 @@
     "margin_min": -16.816058331576127,
     "margin_mean": -0.9954011212580651,
     "margin_max": 14.26238201056536
+  },
+  "reversals": {
+    "table": [
+      {
+        "Sampling": "Triangular distributions (Section 4.5)",
+        "Parameter_sets": 500,
+        "Inner_draws": 2000,
+        "S4_first_pct": 100.0,
+        "S2_first_count": 0,
+        "S4_margin_min": 9.846,
+        "S4_margin_median": 19.389
+      },
+      {
+        "Sampling": "Uniform over the admissible box",
+        "Parameter_sets": 5000,
+        "Inner_draws": 1000,
+        "S4_first_pct": 100.0,
+        "S2_first_count": 0,
+        "S4_margin_min": 3.848,
+        "S4_margin_median": 19.119
+      },
+      {
+        "Sampling": "All corners of the admissible box",
+        "Parameter_sets": 3072,
+        "Inner_draws": 2000,
+        "S4_first_pct": 99.479,
+        "S2_first_count": 16,
+        "S4_margin_min": -2.638,
+        "S4_margin_median": 17.285
+      },
+      {
+        "Sampling": "Adverse sub-box, outer 10% of each key range",
+        "Parameter_sets": 1000,
+        "Inner_draws": 1000,
+        "S4_first_pct": 98.1,
+        "S2_first_count": 19,
+        "S4_margin_min": -1.092,
+        "S4_margin_median": 2.502
+      },
+      {
+        "Sampling": "Adverse sub-box, outer 20% of each key range",
+        "Parameter_sets": 1000,
+        "Inner_draws": 1000,
+        "S4_first_pct": 100.0,
+        "S2_first_count": 0,
+        "S4_margin_min": 0.078,
+        "S4_margin_median": 4.734
+      },
+      {
+        "Sampling": "Adverse sub-box, outer 30% of each key range",
+        "Parameter_sets": 1000,
+        "Inner_draws": 1000,
+        "S4_first_pct": 100.0,
+        "S2_first_count": 0,
+        "S4_margin_min": 0.259,
+        "S4_margin_median": 7.016
+      },
+      {
+        "Sampling": "Reviewer specification (single point)",
+        "Parameter_sets": 1,
+        "Inner_draws": 300000,
+        "S4_first_pct": 0.0,
+        "S2_first_count": 1,
+        "S4_margin_min": -0.783,
+        "S4_margin_median": -0.783
+      }
+    ],
+    "corners_common": {
+      "b1": [
+        0.5
+      ],
+      "b3": [
+        0.05
+      ],
+      "a1": [
+        0.8
+      ],
+      "a2": [
+        0.3
+      ],
+      "wI": [
+        0.4
+      ],
+      "wE": [
+        0.3
+      ],
+      "wR": [
+        0.3
+      ]
+    },
+    "reviewer_spec_means": [
+      6.844,
+      28.415,
+      18.66,
+      27.633
+    ]
   }
 }

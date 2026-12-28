@@ -44,36 +44,37 @@ S3-S2 firm-performance gap: innovation +7.27, ESG -5.76, risk -0.43, total +1.08
   with wR = 1 - wI - wE, S3 ranks above S2 iff wI > (19.20 wE + 2.15 (1 - wE)) / 16.69; at wE = 0.30 the critical wI is 0.435
 
 === 2. Policy space (deterministic outputs, grid step 0.001) ===
-            Objective  Share_of_design_space_pct  Min_A_any_G  Min_G_any_A  G_req_at_A_0.30  G_req_at_A_0.55  G_req_at_A_0.80  G_req_at_A_1.00
-            Risk < 10                     58.317        0.000        0.000            0.161            0.461            0.761              NaN
-            Risk < 20                     73.307        0.000        0.000            0.000            0.261            0.561            0.801
-      Innovation > 60                     31.748        0.530        0.000              NaN            0.925            0.149            0.000
-      Innovation > 75                     12.935        0.706        0.167              NaN              NaN            0.704            0.167
-             ESG > 65                     27.477        0.000        0.699            0.742            0.712            0.702            0.706
-Firm performance > 50                     17.600        0.403        0.516              NaN            0.819            0.617            0.516
-Firm performance > 55                     11.525        0.513        0.610              NaN            0.954            0.714            0.610
-  risk targets T <= rho*100 = 5 are unattainable for any G; Eq. (6) is feasible only where (a1*A - T/100)/a2 <= 1
+            Objective  Share_of_design_space_pct  Min_A_any_G  Min_G_any_A  G_boundary_at_A_0.30  G_boundary_at_A_0.55  G_boundary_at_A_0.80  G_boundary_at_A_1.00
+            Risk < 10                     58.317        0.000        0.000                 0.160                 0.460                 0.760                   NaN
+            Risk < 20                     73.307        0.000        0.000                 0.000                 0.260                 0.560                 0.800
+      Innovation > 60                     31.748        0.530        0.000                   NaN                 0.925                 0.149                 0.000
+      Innovation > 75                     12.935        0.706        0.167                   NaN                   NaN                 0.704                 0.167
+             ESG > 65                     27.477        0.000        0.699                 0.742                 0.712                 0.702                 0.706
+Firm performance > 50                     17.600        0.403        0.516                   NaN                 0.819                 0.617                 0.516
+Firm performance > 55                     11.525        0.513        0.610                   NaN                 0.954                 0.714                 0.610
+  substitution check: target met just above every boundary: True; not met just below: True
+  risk targets T <= rho*100 = 5 are unattainable for any G; Eq. (6) is feasible only where A < (a2 + T/100)/a1
 
 === 3. Second-order Monte Carlo (500 outer draws x 2,000 inner draws, constrained weights) ===
   winners S1..S4: [0, 0, 0, 500] ; S4 margin min 9.8 mean 19.3 max 25.7
   weights: max |sum-1| = 1.1e-16; wR in [0.101, 0.298]
 
 === 4. Appendix B.1 noise sensitivity ===
- Noise_mult Winner Second  CohenD  P5_winner  P95_second  Central90_separated  P_superiority
-       0.25     S4     S3   5.953     53.955      45.111                 True          1.000
-       0.50     S4     S3   5.698     53.746      45.381                 True          1.000
-       1.00     S4     S3   4.916     52.803      46.244                 True          1.000
-       2.00     S4     S3   3.458     49.919      48.986                 True          0.992
-       3.00     S4     S3   2.556     46.521      52.326                False          0.964
-       5.00     S4     S3   1.643     38.780      59.288                False          0.877
-       8.00     S4     S3   1.051     27.056      70.221                False          0.771
-      12.00     S4     S3   0.680     11.016      84.336                False          0.685
-      20.00     S4     S3   0.345      0.000     100.000                False          0.599
-      30.00     S4     S3   0.185      0.000     100.000                False          0.554
+ Noise_mult Winner Second  CohenD  P5_winner  P95_second  Central90_separated  P_superiority  Mean_PERF_S1  Mean_PERF_S2  Mean_PERF_S3  Mean_PERF_S4
+       0.25     S4     S3   5.953     53.955      45.111                 True          1.000        33.519        38.322        39.433        59.374
+       0.50     S4     S3   5.698     53.746      45.381                 True          1.000        33.520        38.319        39.427        59.380
+       1.00     S4     S3   4.916     52.803      46.244                 True          1.000        33.522        38.314        39.413        59.392
+       2.00     S4     S3   3.458     49.919      48.986                 True          0.992        33.527        38.254        39.358        59.396
+       3.00     S4     S3   2.556     46.521      52.326                False          0.964        33.533        38.121        39.246        59.355
+       5.00     S4     S3   1.643     38.780      59.288                False          0.877        33.564        37.764        38.913        59.109
+       8.00     S4     S3   1.051     27.056      70.221                False          0.771        33.913        37.310        38.453        58.192
+      12.00     S4     S3   0.680     11.016      84.336                False          0.685        34.952        37.413        38.475        55.980
+      20.00     S4     S3   0.345      0.000     100.000                False          0.599        37.431        38.830        39.589        51.329
+      30.00     S4     S3   0.185      0.000     100.000                False          0.554        39.915        40.555        40.989        48.164
 
 === 5. Appendix B.2 structural stress (500 draws each) ===
   Baseline (all signs fixed)             S4 wins 100.0%  mean margin  19.3  min margin   9.8
-  Interaction b3 zero/negative           S4 wins 100.0%  mean margin  16.7  min margin   6.4
+  Interaction b3 centred on zero         S4 wins 100.0%  mean margin  16.7  min margin   6.4
   AI may reduce risk (a1 may be < 0)     S4 wins 100.0%  mean margin  19.3  min margin  13.5
   Governance cost on innovation          S4 wins 100.0%  mean margin  17.4  min margin   9.7
   All three jointly                      S4 wins 100.0%  mean margin  13.0  min margin   1.9
@@ -149,6 +150,18 @@ Innovation-dominant (0.60/0.20/0.20) 37.3 35.0 39.5 59.7     S4    20.3
 === 8. Appendix B.5 combined adversarial Monte Carlo (800 draws) ===
   winners S1..S4: [443, 0, 0, 357] ; S4 first in 44.6% ; margin min -16.8 mean -1.0 max 14.3
 
+=== 9. Appendix B.6 ranking reversals within the admissible parameter space ===
+  reversing corners: 16 of 3072; parameters fixed in all of them: {'b1': [0.5], 'b3': [0.05], 'a1': [0.8], 'a2': [0.3], 'wI': [0.4], 'wE': [0.3], 'wR': [0.3]}
+                                    Sampling  Parameter_sets  Inner_draws  S4_first_pct  S2_first_count  S4_margin_min  S4_margin_median
+      Triangular distributions (Section 4.5)             500         2000        100.00               0           9.85             19.39
+             Uniform over the admissible box            5000         1000        100.00               0           3.85             19.12
+           All corners of the admissible box            3072         2000         99.48              16          -2.64             17.28
+Adverse sub-box, outer 10% of each key range            1000         1000         98.10              19          -1.09              2.50
+Adverse sub-box, outer 20% of each key range            1000         1000        100.00               0           0.08              4.73
+Adverse sub-box, outer 30% of each key range            1000         1000        100.00               0           0.26              7.02
+       Reviewer specification (single point)               1       300000          0.00               1          -0.78             -0.78
+  reviewer specification, mean firm performance S1..S4 (300,000 draws): [6.84, 28.42, 18.66, 27.63]
+
 === Figures ===
   saved figure figure2_innovation_vs_performance
   saved figure figure3_performance_distributions
@@ -158,4 +171,4 @@ Innovation-dominant (0.60/0.20/0.20) 37.3 35.0 39.5 59.7     S4    20.3
   saved figure figureB1_noise_sensitivity
   saved figure figure5_breaking_points
 
-Done in 7 s.
+Done in 12 s.

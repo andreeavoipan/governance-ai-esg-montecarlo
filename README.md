@@ -25,12 +25,14 @@ The run takes about 10–20 seconds and writes:
 | `results/tables/table3_descriptives.csv` | Table 3 |
 | `results/tables/table4_pairwise.csv` | Table 4 (mean differences, Cohen's d, probabilities of superiority) |
 | `results/tables/table5_corr_average.csv`, `tableS1_*.csv` | Table 5 and Supplementary Tables S1.1–S1.4 |
-| `results/tables/table6_policy_space.csv` | Table 6 |
+| `results/tables/table6_policy_space.csv` | Table 6 (equality boundaries of the strict targets, rounded up to three decimals) |
+| `results/tables/table6_substitution_check.csv` | Table 6: each boundary substituted back into the model equations (target met 0.001 above, not met 0.001 below) |
 | `results/tables/secondorder_parameter_draws.csv` | Section 4.5 and Figure B2 (all 500 parameter draws) |
-| `results/tables/tableB1_noise.csv` | Table B1 |
+| `results/tables/tableB1_noise.csv` | Table B1 and Supplementary Table S2 (scenario means under each noise multiplier) |
 | `results/tables/tableB2_stress.csv` | Table B2 |
 | `results/tables/figure5_sweep_*.csv` | Figure 5 (a)–(e) |
 | `results/tables/tableB3_aggregation.csv` | Table B3 |
+| `results/tables/tableB4_reversals.csv`, `tableB4_corners.csv` | Table B4 and Appendix B.6 (ranking within the admissible parameter space: uniform sampling, all 3,072 corners, adverse sub-boxes) |
 | `results/tables/tableB5_adversarial_draws.csv` | Appendix B.5 and Figure 5 (f) (all 800 parameter draws) |
 | `results/figures/figure2_*` … `figure6_*`, `figureB1_*`, `figureB2_*` | Figures 2–6, B1, B2 (PNG 300 dpi and PDF); Figure 5 is `figure5_breaking_points`, Figure B2 is `figureB2_second_order_mc` |
 | `results/run_log.txt`, `results/summary.json` | Full numerical log of the run |
@@ -54,7 +56,8 @@ All random numbers come from `numpy.random.default_rng` (PCG64):
   the same seeds are reused in Appendix B.1, B.3 and B.4 (common random numbers);
 - second-order Monte Carlo (Section 4.5, Appendix B.2): outer draw j uses seed `[5000, j]`, inner draws for
   scenario k use `[5000, j, k]`, 2,000 inner draws per scenario;
-- combined adversarial Monte Carlo (Appendix B.5): `[7000, j]` and `[7000, j, k]`.
+- combined adversarial Monte Carlo (Appendix B.5): `[7000, j]` and `[7000, j, k]`;
+- admissible-space analysis (Appendix B.6): uniform draws `[9000, j]`, corners `[9100, k]`, adverse sub-boxes `[9200, f, j]`.
 
 ## History
 Earlier versions of this repository contained MATLAB scripts (`legacy_matlab/`). They are superseded by this

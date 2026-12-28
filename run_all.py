@@ -4,7 +4,7 @@ Usage:  python run_all.py            (about 5-10 minutes on a laptop)
 Outputs: results/tables/*.csv, results/figures/*.png|pdf, results/summary.json, results/run_log.txt
 All random numbers come from numpy.random.default_rng with the fixed seeds listed in README.md.
 """
-import json, sys, time, platform
+import itertools, json, sys, time, platform
 from dataclasses import replace, asdict
 from pathlib import Path
 import numpy as np
@@ -16,7 +16,8 @@ import matplotlib.pyplot as plt
 from scipy.stats import kruskal
 
 from govmc.model import (BASE, BASE_OPT, LIT, SCEN, SCEN_LONG, AIR, GOVR, Options,
-                         simulate, outcomes, draw_params, tri, cohen_d, prob_superiority)
+                         simulate, outcomes, draw_params, tri, cohen_d, prob_superiority,
+                         Params, W_I, W_E, W_R)
 
 OUT = Path('results'); TAB = OUT / 'tables'; FIG = OUT / 'figures'
 for d in (TAB, FIG):
@@ -112,21 +113,51 @@ objectives = [('Risk < 10', Y['RISK'] < 10), ('Risk < 20', Y['RISK'] < 20),
               ('ESG > 65', Y['ESG'] > 65), ('Firm performance > 50', Y['PERF'] > 50),
               ('Firm performance > 55', Y['PERF'] > 55)]
 A_at = [0.30, 0.55, 0.80, 1.00]
-rows = []
-for name, msk in objectives:
-    cols, rws = np.where(msk.any(axis=0))[0], np.where(msk.any(axis=1))[0]
-    req = []
-    for a in A_at:
-        r = np.where(msk[:, int(round(a * 1000))])[0]
-        req.append(ax[r[0]] if len(r) else np.nan)
-    rows.append([name, 100 * msk.mean(), ax[cols[0]] if len(cols) else np.nan,
-                 ax[rws[0]] if len(rws) else np.nan, *req])
+# Thresholds are reported as boundaries: every target is a strict inequality and each outcome is monotone in G at
+# fixed A (innovation, ESG and firm performance increase with G; risk decreases), so the target is met exactly for
+# G > G*(A).  G*(A) is found by bisection on the noise-free equations and rounded UP to three decimals, so the target
+# holds for every G strictly above the reported value.  Marginal minima are computed in the same way.
+def _f(name, A, G):
+    y = outcomes(np.atleast_1d(np.asarray(A, float)), np.atleast_1d(np.asarray(G, float)))
+    v = {'Risk': -y['RISK'], 'Innovation': y['INNOV'], 'ESG': y['ESG'], 'Firm performance': y['PERF']}[name]
+    return np.round(v, 9)                                # remove floating-point noise at exact boundaries
+def g_star(name, T, A, it=60):
+    A = np.atleast_1d(np.asarray(A, float)); tgt = -T if name == 'Risk' else T
+    ok_top = _f(name, A, np.ones_like(A)) > tgt
+    ok_bot = _f(name, A, np.zeros_like(A)) > tgt
+    lo, hi = np.zeros_like(A), np.ones_like(A)
+    for _ in range(it):
+        mid = (lo + hi) / 2; m = _f(name, A, mid) > tgt
+        hi = np.where(m, mid, hi); lo = np.where(m, lo, mid)
+    g = np.where(ok_bot, 0.0, hi); g = np.where(ok_top, g, np.nan)
+    return np.ceil(np.round(g, 9) * 1000) / 1000
+targets = [('Risk', 10), ('Risk', 20), ('Innovation', 60), ('Innovation', 75), ('ESG', 65),
+           ('Firm performance', 50), ('Firm performance', 55)]
+Agrid = np.round(np.arange(0, 1.00001, 1e-5), 5)
+rows, checks = [], []
+for (name, T), (oname, msk) in zip(targets, objectives):
+    gA = g_star(name, T, Agrid)
+    feas = ~np.isnan(gA)
+    minA = np.ceil(Agrid[feas][0] * 1000) / 1000 if feas.any() else np.nan
+    minG = np.nanmin(gA) if feas.any() else np.nan
+    req = [float(g_star(name, T, a)[0]) for a in A_at]
+    rows.append([oname, 100 * msk.mean(), minA, minG, *req])
+    for a, g in zip(A_at, req):            # substitution check: target met just above the boundary, not at G* - 0.001
+        if not np.isnan(g):
+            above = float(_f(name, a, min(g + 0.001, 1.0))[0]); below = float(_f(name, a, max(g - 0.001, 0.0))[0])
+            tgt = -T if name == 'Risk' else T
+            checks.append([oname, a, g, abs(above) if name == 'Risk' else above, (above > tgt) or g >= 1.0,
+                           (g == 0.0) or not (below > tgt)])
 T6 = pd.DataFrame(rows, columns=['Objective', 'Share_of_design_space_pct', 'Min_A_any_G', 'Min_G_any_A',
-                                 'G_req_at_A_0.30', 'G_req_at_A_0.55', 'G_req_at_A_0.80', 'G_req_at_A_1.00'])
+                                 'G_boundary_at_A_0.30', 'G_boundary_at_A_0.55', 'G_boundary_at_A_0.80', 'G_boundary_at_A_1.00'])
 T6.round(3).to_csv(TAB / 'table6_policy_space.csv', index=False)
 log(T6.round(3).to_string(index=False))
+CH = pd.DataFrame(checks, columns=['Objective', 'A', 'G_boundary', 'outcome_at_G_plus_0.001', 'met_above', 'not_met_below'])
+CH.round(4).to_csv(TAB / 'table6_substitution_check.csv', index=False)
+log(f'  substitution check: target met just above every boundary: {bool(CH.met_above.all())}; '
+    f'not met just below: {bool(CH.not_met_below.all())}')
 log(f'  risk targets T <= rho*100 = {BASE.rho*100:.0f} are unattainable for any G; '
-    f'Eq. (6) is feasible only where (a1*A - T/100)/a2 <= 1')
+    f'Eq. (6) is feasible only where A < (a2 + T/100)/a1')
 
 # =============================================================================== 3. Second-order Monte Carlo
 log('\n=== 3. Second-order Monte Carlo (500 outer draws x 2,000 inner draws, constrained weights) ===')
@@ -157,15 +188,16 @@ for mult in [0.25, 0.5, 1, 2, 3, 5, 8, 12, 20, 30]:
     mp = np.array([d['PERF'].mean() for d in Dm]); o = mp.argsort()[::-1]
     x, y = Dm[o[0]]['PERF'], Dm[o[1]]['PERF']
     p5, p95 = np.percentile(x, 5), np.percentile(y, 95)
-    rows.append([mult, SCEN[o[0]], SCEN[o[1]], cohen_d(x, y), p5, p95, p5 > p95, prob_superiority(x, y)])
-TB1 = pd.DataFrame(rows, columns=['Noise_mult', 'Winner', 'Second', 'CohenD', 'P5_winner', 'P95_second', 'Central90_separated', 'P_superiority'])
+    rows.append([mult, SCEN[o[0]], SCEN[o[1]], cohen_d(x, y), p5, p95, p5 > p95, prob_superiority(x, y), *mp])
+TB1 = pd.DataFrame(rows, columns=['Noise_mult', 'Winner', 'Second', 'CohenD', 'P5_winner', 'P95_second', 'Central90_separated', 'P_superiority',
+                                'Mean_PERF_S1', 'Mean_PERF_S2', 'Mean_PERF_S3', 'Mean_PERF_S4'])
 TB1.round(3).to_csv(TAB / 'tableB1_noise.csv', index=False)
 log(TB1.round(3).to_string(index=False))
 
 # =============================================================================== 5. Appendix B.2 structural stress
 log('\n=== 5. Appendix B.2 structural stress (500 draws each) ===')
 stress = [('Baseline (all signs fixed)', LIT, None),
-          ('Interaction b3 zero/negative', {**LIT, 'b3': (-0.25, 0.0, 0.25)}, None),
+          ('Interaction b3 centred on zero', {**LIT, 'b3': (-0.25, 0.0, 0.25)}, None),
           ('AI may reduce risk (a1 may be < 0)', {**LIT, 'a1': (-0.20, 0.20, 0.60)}, None),
           ('Governance cost on innovation', LIT, lambda r: Options(kI=tri(r, (0.0, 0.15, 0.35)))),
           ('All three jointly', {**LIT, 'b3': (-0.25, 0.0, 0.25), 'a1': (-0.20, 0.20, 0.60)},
@@ -229,6 +261,56 @@ log(f'  winners S1..S4: {cnt5.tolist()} ; S4 first in {100*np.mean(b5==3):.1f}% 
 used5.round(4).to_csv(TAB / 'tableB5_adversarial_draws.csv', index=False)
 SUMMARY['adversarial'] = dict(winners=cnt5.tolist(), s4_pct=100 * np.mean(b5 == 3), margin_min=g5.min(),
                               margin_mean=g5.mean(), margin_max=g5.max())
+
+# =============================================================================== 9. Appendix B.6 reversals in the admissible space
+log('\n=== 9. Appendix B.6 ranking reversals within the admissible parameter space ===')
+def _means(p, n, seed):
+    return np.array([simulate(k, n, [*seed, k], p, BASE_OPT)['PERF'].mean() for k in range(4)])
+def _uniform(rng):
+    d = {k: rng.uniform(lo, hi) for k, (lo, mode, hi) in LIT.items()}
+    while True:
+        wI, wE = rng.uniform(W_I[0], W_I[2]), rng.uniform(W_E[0], W_E[2]); wR = 1 - wI - wE
+        if W_R[0] <= wR <= W_R[1]: return Params(**d, wI=wI, wE=wE, wR=wR)
+ADV = {'b1': 'lo', 'b3': 'lo', 'a1': 'hi', 'a2': 'lo'}
+def _subbox(rng, f):
+    d = {}
+    for k, (lo, mode, hi) in LIT.items():
+        span = (hi - lo) * f
+        d[k] = (rng.uniform(lo, lo + span) if ADV[k] == 'lo' else rng.uniform(hi - span, hi)) if k in ADV else rng.uniform(lo, hi)
+    while True:
+        wI = rng.uniform(0.40, 0.40 + 0.20 * f); wR = rng.uniform(0.30 - 0.20 * f, 0.30); wE = 1 - wI - wR
+        if W_E[0] <= wE <= W_E[2]: return Params(**d, wI=wI, wE=wE, wR=wR)
+def _summ(label, M, n_in):
+    w = M.argmax(1); g = M[:, 3] - np.delete(M, 3, 1).max(1)
+    return [label, len(M), n_in, 100 * np.mean(w == 3), int(np.sum(w == 1)), g.min(), np.median(g)]
+rowsB6, detail = [], {}
+rowsB6.append(['Triangular distributions (Section 4.5)', len(gap), 2000, 100 * np.mean(best == 3), int(np.sum(best == 1)), gap.min(), np.median(gap)])
+MU = np.array([_means(_uniform(np.random.default_rng([9000, j])), 1000, [9000, j]) for j in range(5000)])
+rowsB6.append(_summ('Uniform over the admissible box', MU, 1000))
+keys = list(LIT); W_V = [(0.4, 0.3), (0.4, 0.4), (0.5, 0.4), (0.6, 0.3), (0.6, 0.2), (0.5, 0.2)]
+corners, MC = [], []
+for bits in itertools.product([0, 1], repeat=len(keys)):
+    d = {k: (LIT[k][0] if b == 0 else LIT[k][2]) for k, b in zip(keys, bits)}
+    for wI, wE in W_V:
+        p = Params(**d, wI=wI, wE=wE, wR=round(1 - wI - wE, 10)); corners.append(asdict(p)); MC.append(_means(p, 2000, [9100]))
+MC = np.array(MC); rowsB6.append(_summ('All corners of the admissible box', MC, 2000))
+CD = pd.DataFrame(corners); CD['winner'] = [SCEN[i] for i in MC.argmax(1)]; CD['S4_margin'] = MC[:, 3] - np.delete(MC, 3, 1).max(1)
+CD.round(4).to_csv(TAB / 'tableB4_corners.csv', index=False)
+lose = CD[CD.winner != 'S4']
+common = {k: lose[k].unique().tolist() for k in list(LIT) + ['wI', 'wE', 'wR'] if lose[k].nunique() == 1}
+log(f'  reversing corners: {len(lose)} of {len(CD)}; parameters fixed in all of them: {common}')
+for f in (0.10, 0.20, 0.30):
+    MS = np.array([_means(_subbox(np.random.default_rng([9200, int(f * 100), j]), f), 1000, [9200, int(f * 100), j]) for j in range(1000)])
+    rowsB6.append(_summ(f'Adverse sub-box, outer {int(f*100)}% of each key range', MS, 1000))
+pc = Params(b1=0.51, b2=0.06, b3=0.06, a1=0.79, a2=0.31, rho=0.03, bgov=0.85, bai=0.06, gamma=29.0, wI=0.41, wE=0.30, wR=0.29)
+mpc = np.array([simulate(k, 300000, FIRST_SEED(k), pc, BASE_OPT)['PERF'].mean() for k in range(4)])
+rowsB6.append(['Reviewer specification (single point)', 1, 300000, 100.0 * (mpc.argmax() == 3), int(mpc.argmax() == 1),
+               mpc[3] - np.delete(mpc, 3).max(), mpc[3] - np.delete(mpc, 3).max()])
+TB4 = pd.DataFrame(rowsB6, columns=['Sampling', 'Parameter_sets', 'Inner_draws', 'S4_first_pct', 'S2_first_count', 'S4_margin_min', 'S4_margin_median'])
+TB4.round(3).to_csv(TAB / 'tableB4_reversals.csv', index=False)
+log(TB4.round(2).to_string(index=False))
+log(f'  reviewer specification, mean firm performance S1..S4 (300,000 draws): {np.round(mpc, 2).tolist()}')
+SUMMARY['reversals'] = dict(table=TB4.round(3).to_dict('records'), corners_common=common, reviewer_spec_means=mpc.round(3).tolist())
 
 # =============================================================================== figures
 log('\n=== Figures ===')

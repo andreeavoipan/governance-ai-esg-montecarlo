@@ -1,0 +1,8 @@
+Sampling,Parameter_sets,Inner_draws,S4_first_pct,S2_first_count,S4_margin_min,S4_margin_median
+Triangular distributions (Section 4.5),500,2000,100.0,0,9.846,19.389
+Uniform over the admissible box,5000,1000,100.0,0,3.848,19.119
+All corners of the admissible box,3072,2000,99.479,16,-2.638,17.285
+"Adverse sub-box, outer 10% of each key range",1000,1000,98.1,19,-1.092,2.502
+"Adverse sub-box, outer 20% of each key range",1000,1000,100.0,0,0.078,4.734
+"Adverse sub-box, outer 30% of each key range",1000,1000,100.0,0,0.259,7.016
+Reviewer specification (single point),1,300000,0.0,1,-0.783,-0.783
